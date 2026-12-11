@@ -1,4 +1,4 @@
-import type { Access, CollectionConfig } from 'payload'
+import type { Access, CollectionConfig, Where } from 'payload'
 
 const isAdminOrSeller: Access = ({ req: { user } }) =>
   user?.role === 'admin' || user?.role === 'seller'
@@ -12,12 +12,13 @@ const isAdminOrOwner: Access = ({ req: { user } }) => {
   return false
 }
 
-const readProducts: Access = ({ req: { user } }) => {
+const readProducts: Access = ({ req: { user } }): boolean | Where => {
   if (user?.role === 'admin') return true
   if (user?.role === 'seller') {
-    return {
+    const query: Where = {
       or: [{ status: { equals: 'active' } }, { seller: { equals: user.id } }],
     }
+    return query
   }
   return { status: { equals: 'active' } }
 }
